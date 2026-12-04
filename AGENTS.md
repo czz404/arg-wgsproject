@@ -1,34 +1,11 @@
-# Working with the WGS code
+# Repository conventions
 
-## Naming Rules
+Use Latin species names in command-line arguments and canonical metadata fields.
+Chinese names belong in display columns and explanatory text. Task IDs use
+ASCII characters, as in `abaumannii_ipm_full_public_jcm`.
 
-Command-line arguments and canonical metadata fields must use English Latin
-species names and ASCII task IDs.
-
-Use:
-
-```bash
---species "Klebsiella pneumoniae"
---species "Enterobacter cloacae complex"
---species "Staphylococcus aureus"
-```
-
-Do not pass Chinese species names or mixed Chinese/English display strings to
-`--species`. Chinese names can appear in explanatory docs, PPT crosswalks, or
-optional display columns, but not in canonical metadata or command arguments.
-
-Task IDs should be ASCII, for example:
-
-```text
-abaumannii_ipm_full_public_jcm
-ecloacae_complex_carbapenem_public
-kpneumoniae_carbapenem_public
-saureus_methicillin_public
-```
-
-## Analysis conventions
-
-Keep each evaluation specific to a species and a drug. Document the source of
-the phenotype, the definition of the label, the split, and the sample counts.
-Use the task configuration and the README for public cohort status. Keep local
-data, infrastructure notes, and meeting materials outside version control.
+Report each species–drug pair separately. Record the phenotype source, label
+definition, split strategy and sample counts. Task definitions live in
+`configs/mainline_bacteria_download_tasks.json`. The README summarizes the
+public cohorts. Store local data, infrastructure notes and meeting materials
+outside version control.

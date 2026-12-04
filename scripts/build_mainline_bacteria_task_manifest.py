@@ -215,60 +215,39 @@ def write_tsv(path: Path, rows: list[dict[str, str]]) -> None:
 
 
 def write_markdown(path: Path, included: list[dict[str, str]], excluded: list[dict[str, str]]) -> None:
-    lines: list[str] = []
-    lines.extend(
-        [
-            "# WGS 主线细菌标准任务清单",
-            "",
-            "更新日期：2026-06-04",
-            "",
-            "这份清单只保留当前主线能直接跑的细菌任务：即可以用当前 ARG / IS-ARG 主线完成，不需要额外补 QRDR SNP、porin-loss、efflux、或真菌专用流程的任务。",
-            "",
-            "## 入选原则",
-            "",
-            "```text",
-            "1. 物种和药物机制要能落到当前主线的特征类型里。",
-            "2. 优先保留 ARG-only 或 ARG+IS-ARG 即可解释的任务。",
-            "3. 排除需要 mutation-heavy、species-complex 或 fungal-specific 额外流程的任务。",
-            "4. 保留 species-drug 粒度，避免把不同机制硬合并。",
-            "```",
-            "",
-            "## 标准任务清单",
-            "",
-            "| task_id | execution_task_id | 物种 | 药物范围 | feature_mode | runnable_now | runner |",
-            "| --- | --- | --- | --- | --- | --- | --- |",
-        ]
-    )
+    lines = [
+        "# 细菌 WGS 药敏分析任务",
+        "",
+        "截至 2026 年 6 月，项目已完成三组分离株分析。鲍曼不动杆菌和阴沟肠杆菌复合群均采用亚胺培南药敏结果，金黄色葡萄球菌采用头孢西丁药敏结果表征甲氧西林耐药。各队列的样本数和测试结果见 [README](../../README.md)。",
+        "",
+        "## 通用流程的候选任务",
+        "",
+        "下表按原始任务设计列出菌种与药物范围。任务编号对应配置文件中的 task_id，特征类型沿用配置中的英文取值。实际可运行的任务可在仓库根目录执行 `python scripts/run_mainline_download_task.py --list` 查看。",
+        "",
+        "| 物种 | 药物范围 | 任务编号 | 特征类型 |",
+        "| --- | --- | --- | --- |",
+    ]
     for row in included:
         lines.append(
-            f"| `{row['task_id']}` | `{row['execution_task_id']}` | {row['species_zh']} / *{row['species_latin']}* | {row['drug_scope']} | `{row['feature_mode']}` | `{row['runnable_now']}` | `{row['runner']}` |"
+            f"| {row['species_zh']} | {row['drug_scope']} | {row['task_id']} | {row['feature_mode']} |"
         )
 
-    lines.extend(
-        [
-            "",
-            "## 排除项",
-            "",
-            "| 物种 | 药物范围 | 为什么排除 |",
-            "| --- | --- | --- |",
-        ]
-    )
+    lines.extend([
+        "",
+        "## 单独设计的任务",
+        "",
+        "阴沟肠杆菌复合群的亚胺培南分析采用论文附表单独建队列。下表记录初筛时单列的物种与药物组合，便于对照原始任务表。",
+        "",
+        "| 物种 | 药物范围 |",
+        "| --- | --- |",
+    ])
     for row in excluded:
-        lines.append(
-            f"| {row['species_zh']} / *{row['species_latin']}* | {row['drug_scope']} | {row['reason']} |"
-        )
+        lines.append(f"| {row['species_zh']} | {row['drug_scope']} |")
 
-    lines.extend(
-        [
-            "",
-            "## 使用方式",
-            "",
-            "1. 先把每个 task_id 对应的 metadata / accession / genome id 准备出来。",
-            "2. 统一入口是 `scripts/run_mainline_download_task.py`，任务定义放在 `configs/mainline_bacteria_download_tasks.json`。",
-            "3. 可直接运行的任务以 `configs/mainline_bacteria_download_tasks.json` 中的 `runnable_now=true` 为准；当前下载/QC 任务是 `saureus_methicillin_public`。",
-            "4. 其它任务先补 metadata 来源，再把 `metadata.type` 切到可下载状态后接入同一入口。",
-        ]
-    )
+    lines.extend([
+        "",
+        "配置文件 `configs/mainline_bacteria_download_tasks.json` 记录任务的输入来源与执行编号。整理新队列时，每株保留可回溯的数据库编号、对应药物和药敏表型。",
+    ])
 
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
