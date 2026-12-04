@@ -1,0 +1,33 @@
+.DS_Store
+.codex
+.venv*
+__pycache__/
+*.py[cod]
+
+# Generated data and run outputs
+data/
+output/
+tmp/
+work/
+*.tar.gz
+doc/project/ipm_validation_report_overleaf_*/**/*.pdf
+
+# Local research/literature assets. Keep these on the workstation/server, not in
+# the slim source repository.
+paper/
+reference/code/ncbidownload/
+doc/assets/
+doc/presentations/*.pptx
+doc/presentations/*.jpg
+doc/project/ipm_validation_report_overleaf_*/
+doc/project/*.docx
+
+# Local operational records, meeting materials, and internal notes
+/doc/server/
+/doc/presentations/
+/doc/project/*
+!/doc/project/WGS主线细菌标准任务清单_2026-05-19.md
+!/doc/project/WGS主线细菌标准任务清单_2026-05-19.tsv
+.env
+.env.*
+.ipynb_checkpoints/

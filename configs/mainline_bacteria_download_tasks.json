@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "description": "Config-driven download/QC tasks for the WGS bacterial mainline. The current goal is to prepare isolate WGS + AST data for ARG/IS-ARG feature-weight handoff to the mNGS group.",
+  "default_roots": {
+    "server_repo": "repo://",
+    "data_root": "{wgs_root}/data",
+    "output_root": "{wgs_root}/output"
+  },
+  "defaults": {
+    "pipeline_type": "download_qc",
+    "ncbi": {
+      "retry_attempts": 12,
+      "retry_sleep": 20,
+      "retry_backoff": 1.5,
+      "download_timeout": 600,
+      "sleep_between_accessions": 0.34,
+      "decompress": true,
+      "continue_on_failure": true
+    },
+    "bvbrc": {
+      "retry_attempts": 2,
+      "retry_sleep": 30,
+      "sleep_between_genomes": 2,
+      "max_consecutive_forbidden": 3,
+      "empty_retry_attempts": 1
+    },
+    "qc": {
+      "enabled": true
+    }
+  },
+  "tasks": [
+    {
+      "task_id": "abaumannii_carbapenem_public",
+      "execution_task_id": "abaumannii_ipm_full_public_jcm",
+      "species_zh": "鲍曼不动杆菌",
+      "species_latin": "Acinetobacter baumannii",
+      "drug_scope": "carbapenem",
+      "model_drug": "ipm",
+      "feature_mode": "arg_plus_isarg",
+      "runnable_now": true,
+      "metadata_source": "paper/jcm.01805-22-s0002.xlsx",
+      "metadata": {
+        "type": "jcm_supplement_drug_cohort",
+        "source_path": "paper/jcm.01805-22-s0002.xlsx",
+        "drug": "ipm",
+        "target_size": 1601
+      },
+      "paths": {
+        "outdir": "{wgs_root}/output/{execution_task_id}",
+        "datadir": "{wgs_root}/data/{execution_task_id}",
+        "ncbi_dir": "{wgs_root}/data/{execution_task_id}/assemblies/ncbi",
+        "bvbrc_dir": "{wgs_root}/data/{execution_task_id}/assemblies/bvbrc",
+        "metadata_tsv": "{wgs_root}/output/{execution_task_id}/selected_drug.dedup.tsv",
+        "ncbi_accessions": "{wgs_root}/output/{execution_task_id}/ncbi_accessions.unique.txt",
+        "bvbrc_genome_ids": "{wgs_root}/output/{execution_task_id}/bvbrc_genome_ids.unique.txt",
+        "qc_out": "{wgs_root}/output/{execution_task_id}/qc_basic.tsv"
+      },
+      "notes": "Current runnable starter task. IPM/imipenem is one carbapenem; MEM/DOR need clean AST metadata before being added."
+    },
+    {
+      "task_id": "ecloacae_complex_carbapenem_public",
+      "execution_task_id": "ecloacae_complex_carbapenem_public",
+      "species_zh": "阴沟肠杆菌复合群",
+      "species_latin": "Enterobacter cloacae complex",
+      "drug_scope": "carbapenem",
+      "model_drug": "imipenem",
+      "feature_mode": "arg_only",
+      "runnable_now": true,
+      "metadata_source": "paper/Rapid prediction of antibiotic resistance in Enterobacter cloacae complex using whole-genome and metagenomic sequencing/msystems.00584-25-s0002.xlsx Table S2",
+      "metadata": {
+        "type": "prepared_download_lists",
+        "source_dir": "{wgs_root}/output/ecloacae_complex_carbapenem_public",
+        "metadata_tsv": "selected_drug.dedup.tsv",
+        "ncbi_accessions": "ncbi_accessions.unique.txt",
+        "bvbrc_genome_ids": "bvbrc_genome_ids.unique.txt"
+      },
+      "paths": {
+        "outdir": "{wgs_root}/output/{execution_task_id}",
+        "datadir": "{wgs_root}/data/{execution_task_id}",
+        "ncbi_dir": "{wgs_root}/data/{execution_task_id}/assemblies/ncbi",
+        "bvbrc_dir": "{wgs_root}/data/{execution_task_id}/assemblies/bvbrc",
+        "metadata_tsv": "{wgs_root}/output/{execution_task_id}/selected_drug.dedup.tsv",
+        "ncbi_accessions": "{wgs_root}/output/{execution_task_id}/ncbi_accessions.unique.txt",
+        "bvbrc_genome_ids": "{wgs_root}/output/{execution_task_id}/bvbrc_genome_ids.unique.txt",
+        "qc_out": "{wgs_root}/output/{execution_task_id}/qc_basic.tsv"
+      },
+      "notes": "Metadata/download/QC and first-version ARG mechanism-group handoff are complete. Primary label is imipenem R/S from mSystems 2025 Table S2; meropenem is retained only for robustness/concordance audit, not merged into the primary label. Do not rerun by default unless server outputs are missing or intentionally being regenerated."
+    },
+    {
+      "task_id": "kpneumoniae_3gc_public",
+      "execution_task_id": "kpneumoniae_3gc_public",
+      "species_zh": "肺炎克雷伯菌",
+      "species_latin": "Klebsiella pneumoniae",
+      "drug_scope": "third_generation_cephalosporin",
+      "model_drug": "3gc",
+      "feature_mode": "arg_only",
+      "runnable_now": false,
+      "metadata_source": "",
+      "metadata": {
+        "type": "todo",
+        "required_contract": "Provide selected_drug.dedup.tsv, ncbi_accessions.unique.txt, bvbrc_genome_ids.unique.txt with traceable AST R/S labels."
+      },
+      "paths": {
+        "outdir": "{wgs_root}/output/{execution_task_id}",
+        "datadir": "{wgs_root}/data/{execution_task_id}"
+      },
+      "notes": "Add metadata, then switch metadata.type to prepared_download_lists or a species-specific cohort-prep script."
+    },
+    {
+      "task_id": "kpneumoniae_carbapenem_public",
+      "execution_task_id": "kpneumoniae_carbapenem_public",
+      "species_zh": "肺炎克雷伯菌",
+      "species_latin": "Klebsiella pneumoniae",
+      "drug_scope": "carbapenem",
+      "model_drug": "carbapenem",
+      "feature_mode": "arg_only",
+      "runnable_now": false,
+      "metadata_source": "BV-BRC genome_drug fallback metadata generated on 2026-05-25",
+      "metadata": {
+        "type": "prepared_download_lists",
+        "source_dir": "{wgs_root}/output/kpneumoniae_carbapenem_public",
+        "metadata_tsv": "selected_drug.dedup.tsv",
+        "ncbi_accessions": "ncbi_accessions.unique.txt",
+        "bvbrc_genome_ids": "bvbrc_genome_ids.unique.txt"
+      },
+      "paths": {
+        "outdir": "{wgs_root}/output/{execution_task_id}",
+        "datadir": "{wgs_root}/data/{execution_task_id}",
+        "ncbi_dir": "{wgs_root}/data/{execution_task_id}/assemblies/ncbi",
+        "bvbrc_dir": "{wgs_root}/data/{execution_task_id}/assemblies/bvbrc",
+        "metadata_tsv": "{wgs_root}/output/{execution_task_id}/selected_drug.dedup.tsv",
+        "ncbi_accessions": "{wgs_root}/output/{execution_task_id}/ncbi_accessions.unique.txt",
+        "bvbrc_genome_ids": "{wgs_root}/output/{execution_task_id}/bvbrc_genome_ids.unique.txt",
+        "qc_out": "{wgs_root}/output/{execution_task_id}/qc_basic.tsv"
+      },
+      "notes": "Download inputs are prepared from the lower-priority BV-BRC fallback route: 22668 deduped rows, R=8411, S=14257, NCBI=17283, BV-BRC=5385. Keep below the current S. aureus download/QC task; do not start this large download unless explicitly intended."
+    },
+    {
+      "task_id": "ecoli_3gc_public",
+      "execution_task_id": "ecoli_3gc_public",
+      "species_zh": "大肠埃希菌",
+      "species_latin": "Escherichia coli",
+      "drug_scope": "third_generation_cephalosporin",
+      "model_drug": "3gc",
+      "feature_mode": "arg_only",
+      "runnable_now": false,
+      "metadata_source": "",
+      "metadata": {
+        "type": "todo",
+        "required_contract": "Provide selected_drug.dedup.tsv, ncbi_accessions.unique.txt, bvbrc_genome_ids.unique.txt with traceable AST R/S labels."
+      },
+      "paths": {
+        "outdir": "{wgs_root}/output/{execution_task_id}",
+        "datadir": "{wgs_root}/data/{execution_task_id}"
+      },
+      "notes": "Do not use this task for fluoroquinolone; QRDR SNP features are separate work."
+    },
+    {
+      "task_id": "ecoli_carbapenem_public",
+      "execution_task_id": "ecoli_carbapenem_public",
+      "species_zh": "大肠埃希菌",
+      "species_latin": "Escherichia coli",
+      "drug_scope": "carbapenem",
+      "model_drug": "carbapenem",
+      "feature_mode": "arg_only",
+      "runnable_now": false,
+      "metadata_source": "",
+      "metadata": {
+        "type": "todo",
+        "required_contract": "Provide selected_drug.dedup.tsv, ncbi_accessions.unique.txt, bvbrc_genome_ids.unique.txt with traceable AST R/S labels."
+      },
+      "paths": {
+        "outdir": "{wgs_root}/output/{execution_task_id}",
+        "datadir": "{wgs_root}/data/{execution_task_id}"
+      },
+      "notes": "Keep separate from 3GC and from polymyxin."
+    },
+    {
+      "task_id": "saureus_methicillin_public",
+      "execution_task_id": "saureus_methicillin_public",
+      "species_zh": "金黄色葡萄球菌",
+      "species_latin": "Staphylococcus aureus",
+      "drug_scope": "methicillin",
+      "model_drug": "cefoxitin",
+      "feature_mode": "arg_only",
+      "runnable_now": true,
+      "metadata_source": "paper/Machine learning-selected minimal features drive high-accuracy rule-based antibiotic susceptibility predictions for Staphylococcus aureus via metagenomic sequencing/spectrum.00556-25-s0002.xlsx Table S1",
+      "metadata": {
+        "type": "saureus_spectrum_table_s1",
+        "source_path": "paper/Machine learning-selected minimal features drive high-accuracy rule-based antibiotic susceptibility predictions for Staphylococcus aureus via metagenomic sequencing/spectrum.00556-25-s0002.xlsx",
+        "primary_drug": "cefoxitin",
+        "min_label_count": 100
+      },
+      "paths": {
+        "outdir": "{wgs_root}/output/{execution_task_id}",
+        "datadir": "{wgs_root}/data/{execution_task_id}",
+        "ncbi_dir": "{wgs_root}/data/{execution_task_id}/assemblies/ncbi",
+        "bvbrc_dir": "{wgs_root}/data/{execution_task_id}/assemblies/bvbrc",
+        "metadata_tsv": "{wgs_root}/output/{execution_task_id}/selected_drug.dedup.tsv",
+        "ncbi_accessions": "{wgs_root}/output/{execution_task_id}/ncbi_accessions.unique.txt",
+        "bvbrc_genome_ids": "{wgs_root}/output/{execution_task_id}/bvbrc_genome_ids.unique.txt",
+        "qc_out": "{wgs_root}/output/{execution_task_id}/qc_basic.tsv"
+      },
+      "notes": "Paper-derived Table S1 metadata is prepared by a task-specific parser. Primary model label is cefoxitin R/S for MRSA/mecA handoff; methicillin and oxacillin are retained only for concordance audit, not merged into a composite label."
+    },
+    {
+      "task_id": "sepidermidis_methicillin_public",
+      "execution_task_id": "sepidermidis_methicillin_public",
+      "species_zh": "表皮葡萄球菌",
+      "species_latin": "Staphylococcus epidermidis",
+      "drug_scope": "methicillin",
+      "model_drug": "methicillin",
+      "feature_mode": "arg_only",
+      "runnable_now": false,
+      "metadata_source": "",
+      "metadata": {
+        "type": "todo",
+        "required_contract": "Provide selected_drug.dedup.tsv, ncbi_accessions.unique.txt, bvbrc_genome_ids.unique.txt with traceable AST R/S labels."
+      },
+      "paths": {
+        "outdir": "{wgs_root}/output/{execution_task_id}",
+        "datadir": "{wgs_root}/data/{execution_task_id}"
+      },
+      "notes": "Keep separate from S. aureus."
+    },
+    {
+      "task_id": "efaecium_vancomycin_public",
+      "execution_task_id": "efaecium_vancomycin_public",
+      "species_zh": "屎肠球菌",
+      "species_latin": "Enterococcus faecium",
+      "drug_scope": "vancomycin",
+      "model_drug": "vancomycin",
+      "feature_mode": "arg_only",
+      "runnable_now": false,
+      "metadata_source": "",
+      "metadata": {
+        "type": "todo",
+        "required_contract": "Provide selected_drug.dedup.tsv, ncbi_accessions.unique.txt, bvbrc_genome_ids.unique.txt with traceable AST R/S labels."
+      },
+      "paths": {
+        "outdir": "{wgs_root}/output/{execution_task_id}",
+        "datadir": "{wgs_root}/data/{execution_task_id}"
+      },
+      "notes": "Do not merge with E. faecalis at the metadata stage."
+    },
+    {
+      "task_id": "efaecalis_vancomycin_public",
+      "execution_task_id": "efaecalis_vancomycin_public",
+      "species_zh": "粪肠球菌",
+      "species_latin": "Enterococcus faecalis",
+      "drug_scope": "vancomycin",
+      "model_drug": "vancomycin",
+      "feature_mode": "arg_only",
+      "runnable_now": false,
+      "metadata_source": "",
+      "metadata": {
+        "type": "todo",
+        "required_contract": "Provide selected_drug.dedup.tsv, ncbi_accessions.unique.txt, bvbrc_genome_ids.unique.txt with traceable AST R/S labels."
+      },
+      "paths": {
+        "outdir": "{wgs_root}/output/{execution_task_id}",
+        "datadir": "{wgs_root}/data/{execution_task_id}"
+      },
+      "notes": "Do not merge with E. faecium at the metadata stage."
+    }
+  ]
+}

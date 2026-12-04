@@ -1,0 +1,13 @@
+name: wgs-ipm
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - biopython
+  - blast
+  - joblib
+  - matplotlib
+  - openpyxl
+  - pandas
+  - scikit-learn

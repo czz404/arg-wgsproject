@@ -1,0 +1,7 @@
+name: wgs-ipm-r
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base
+  - r-glmnet
