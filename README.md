@@ -139,12 +139,26 @@ output/ecloacae_complex_carbapenem_public/handoff/ecloacae_complex_carbapenem_pu
 output/saureus_methicillin_public/handoff/saureus_methicillin_public_arg_mechanism_group_handoff.tsv
 ```
 
-These tables include `ppv_R`, `support_total_present`,
-`feature_resolution_demand`, `species_attribution_required`,
-`possible_cross_species_plasmid`, `minimum_target_genome_coverage_for_S_call`,
-`mngs_call_rule`, and `handoff_layer`. The WGS workflow does not estimate real
-mNGS coverage cutoffs; `minimum_target_genome_coverage_for_S_call` is
-`not_estimated_from_this_WGS_run`.
+### Handoff table fields
+
+Each row summarizes one resistance mechanism for a species and drug. The first
+two fields give the number of isolates that carry the mechanism and the fraction
+of those isolates classified as resistant by susceptibility testing.
+
+| TSV column | Meaning |
+| --- | --- |
+| support_total_present | Number of resistant or susceptible isolates carrying at least one feature in the mechanism group. |
+| ppv_R | Fraction of those isolates classified as resistant in this WGS cohort. |
+| feature_resolution_demand | Level of detail needed to interpret a detection, such as gene family or subtype. |
+| species_attribution_required | Whether the detected sequence must be assigned to the target species. |
+| possible_cross_species_plasmid | Flags mechanisms for which plasmid carriage can make the host species ambiguous. |
+| minimum_target_genome_coverage_for_S_call | Minimum target-genome coverage needed to report susceptibility from mNGS. This WGS study leaves the threshold undetermined. |
+| mngs_call_rule | Guidance on when evidence supports a resistance or susceptibility call and when to withhold a call. |
+| handoff_layer | Role of the row in scoring, such as primary evidence or supporting context. |
+
+The coverage field contains the literal value not_estimated_from_this_WGS_run.
+Setting a numeric threshold for a susceptibility call requires validation on
+mNGS samples.
 
 Prevalence and predictive values describe the selected public WGS cohort.
 Interpreting these values in another population requires independent evaluation.
